@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}History — DataAtelier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <p class="page-eyebrow">Query Log</p>
+  <h1 class="page-title">Your analysis <em>History</em></h1>
+</div>
+
+<div class="history-wrap">
+  {% if history %}
+    {% for item in history %}
+    <div class="history-card">
+      <div class="history-meta">
+        <span class="history-num">#{{ item.id }}</span>
+        <span class="history-date">{{ item.created_at }}</span>
+      </div>
+      <p class="history-question">{{ item.question }}</p>
+      <pre class="history-sql">{{ item.sql_query }}</pre>
+      {% if item.insight %}
+      <p class="history-insight">{{ item.insight }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="history-empty">
+      <p>No queries yet.</p>
+      <a href="/query" class="btn-primary">Ask your first question →</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

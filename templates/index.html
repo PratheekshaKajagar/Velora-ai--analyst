@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %} Velora DataAtelier — AI-Powered Analytics{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-bg-text">VELORA</div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Powered Analytics</p>
+    <h1 class="hero-headline">
+      Intelligent Insights,<br>
+      Crafted <em>for you.</em>
+    </h1>
+    <p class="hero-sub">
+      Ask questions in plain English. Get SQL, results, and AI-generated insights.
+    </p>
+    <div class="hero-ctas">
+      <a href="/query" class="btn-primary">Begin Analysing</a>
+      <a href="/dashboard" class="btn-ghost">View Dashboard</a>
+    </div>
+  </div>
+  <div class="hero-feature-badge">YOUR DATA.</div>
+</section>
+
+<section class="features">
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="feature-num">01</span>
+      <h3>Natural Language</h3>
+      <p>Ask any question in plain English — no SQL expertise required.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">02</span>
+      <h3>Auto SQL Generation</h3>
+      <p>AI converts your question into a precise, executable SQL query.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">03</span>
+      <h3>AI Insights</h3>
+      <p>Get business-grade analysis and anomaly detection automatically.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-num">04</span>
+      <h3>Query History</h3>
+      <p>All queries and insights saved and searchable for future reference.</p>
+    </div>
+  </div>
+</section>
+
+<section class="journey-section">
+  <div class="journey-inner">
+    <div class="journey-img-col">
+      <div class="journey-img-placeholder">
+        <svg viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="300" fill="#1a1208"/>
+          <rect x="40" y="60" width="60" height="180" rx="4" fill="#c8a96e" opacity="0.3"/>
+          <rect x="120" y="100" width="60" height="140" rx="4" fill="#c8a96e" opacity="0.5"/>
+          <rect x="200" y="80" width="60" height="160" rx="4" fill="#c8a96e" opacity="0.7"/>
+          <rect x="280" y="40" width="60" height="200" rx="4" fill="#c8a96e" opacity="0.9"/>
+          <line x1="40" y1="250" x2="360" y2="250" stroke="#c8a96e" stroke-width="1" opacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="journey-text-col">
+      <h2>BEGIN YOUR <em>Journey</em></h2>
+      <p>Explore your e-commerce data through intelligent conversation. Uncover customer patterns, spending trends, and satisfaction drivers — no data team needed.</p>
+      <a href="/query" class="btn-outline">Explore Now</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-left">
+    <p class="footer-tagline">Analytics,<br><em>in motion</em></p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/query">Analyse</a>
+    <a href="/history">History</a>
+  </div>
+</footer>
+{% endblock %}

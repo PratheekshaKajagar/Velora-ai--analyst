@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Velora Analyse — DataAtelier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <p class="page-eyebrow">Analyst</p>
+  <h1 class="page-title">Ask your <em>Question....</em></h1>
+</div>
+
+<div class="query-wrap">
+
+  <!-- Suggested questions -->
+  <div class="suggestions">
+    <p class="suggestions-label">Try asking…</p>
+    <div class="suggestion-chips">
+      <button class="chip" onclick="fillQuestion(this)">Which city has the highest average spend?</button>
+      <button class="chip" onclick="fillQuestion(this)">How many Gold members are satisfied?</button>
+      <button class="chip" onclick="fillQuestion(this)">What is the average rating by membership type?</button>
+      <button class="chip" onclick="fillQuestion(this)">Show top 10 customers by total spend</button>
+      <button class="chip" onclick="fillQuestion(this)">How many customers applied a discount?</button>
+      <button class="chip" onclick="fillQuestion(this)">Compare average spend by gender</button>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="query-input-wrap">
+    <textarea
+      id="questionInput"
+      class="query-textarea"
+      placeholder="Ask anything about your data in plain English…"
+      rows="3"
+    ></textarea>
+    <button id="submitBtn" class="btn-primary query-submit" onclick="submitQuery()">
+      <span id="btnText">Analyse →</span>
+      <span id="btnSpinner" class="spinner hidden"></span>
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsArea" class="results-area hidden">
+
+    <!-- SQL Box -->
+    <div class="result-section">
+      <p class="result-label">Generated SQL</p>
+      <pre id="sqlBox" class="sql-box"></pre>
+    </div>
+
+    <!-- Insight Box -->
+    <div class="result-section">
+      <p class="result-label">AI Insight</p>
+      <div id="insightBox" class="insight-box"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="result-section">
+      <p class="result-label">Results <span id="rowCount" class="row-count"></span></p>
+      <div class="table-scroll">
+        <table id="resultsTable" class="results-table">
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Error -->
+  <div id="errorArea" class="error-area hidden">
+    <p id="errorMsg"></p>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function fillQuestion(el) {
+  document.getElementById('questionInput').value = el.textContent.trim();
+}
+
+async function submitQuery() {
+  const question = document.getElementById('questionInput').value.trim();
+  if (!question) return;
+
+  // UI state
+  document.getElementById('btnText').classList.add('hidden');
+  document.getElementById('btnSpinner').classList.remove('hidden');
+  document.getElementById('resultsArea').classList.add('hidden');
+  document.getElementById('errorArea').classList.add('hidden');
+  document.getElementById('submitBtn').disabled = true;
+
+  try {
+    const res = await fetch('/api/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      document.getElementById('errorMsg').textContent = data.error;
+      if (data.sql) document.getElementById('errorMsg').textContent += '\n\nSQL attempted:\n' + data.sql;
+      document.getElementById('errorArea').classList.remove('hidden');
+    } else {
+      // SQL
+      document.getElementById('sqlBox').textContent = data.sql;
+
+      // Insight
+      document.getElementById('insightBox').textContent = data.insight;
+
+      // Row count
+      document.getElementById('rowCount').textContent = `(${data.total_rows} row${data.total_rows !== 1 ? 's' : ''})`;
+
+      // Table head
+      const thead = document.getElementById('tableHead');
+      thead.innerHTML = '<tr>' + data.columns.map(c => `<th>${c}</th>`).join('') + '</tr>';
+
+      // Table body
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = data.rows.map(row =>
+        '<tr>' + data.columns.map(c => `<td>${row[c] ?? ''}</td>`).join('') + '</tr>'
+      ).join('');
+
+      document.getElementById('resultsArea').classList.remove('hidden');
+
+      // Smooth scroll to results
+      document.getElementById('resultsArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  } catch (err) {
+    document.getElementById('errorMsg').textContent = 'Request failed: ' + err.message;
+    document.getElementById('errorArea').classList.remove('hidden');
+  }
+
+  // Reset button
+  document.getElementById('btnText').classList.remove('hidden');
+  document.getElementById('btnSpinner').classList.add('hidden');
+  document.getElementById('submitBtn').disabled = false;
+}
+
+// Allow Ctrl+Enter to submit
+document.getElementById('questionInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitQuery();
+});
+</script>
+{% endblock %}

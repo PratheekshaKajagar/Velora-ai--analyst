@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Velora DataAtelier{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <p class="page-eyebrow">Overview</p>
+  <h1 class="page-title">Your Data, <em>at a Glance</em></h1>
+</div>
+
+<div class="dashboard-wrap">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <span class="kpi-label">Total Customers</span>
+      <span class="kpi-value">{{ stats.total_customers }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Avg. Spend</span>
+      <span class="kpi-value">${{ stats.avg_spend }}</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Avg. Rating</span>
+      <span class="kpi-value">{{ stats.avg_rating }}<span class="kpi-unit">/5</span></span>
+    </div>
+    <div class="kpi-card kpi-accent">
+      <span class="kpi-label">Satisfaction Rate</span>
+      <span class="kpi-value">{{ stats.satisfied_pct }}<span class="kpi-unit">%</span></span>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+
+    <!-- Membership Breakdown -->
+    <div class="chart-card">
+      <h3 class="chart-title">Membership Tiers</h3>
+      <div class="bar-chart">
+        {% set max_mem = stats.membership | map(attribute='cnt') | max %}
+        {% for m in stats.membership %}
+        <div class="bar-row">
+          <span class="bar-label">{{ m.membership_type }}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: {{ (m.cnt / max_mem * 100) | round }}%">
+              <span class="bar-val">{{ m.cnt }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Satisfaction Breakdown -->
+    <div class="chart-card">
+      <h3 class="chart-title">Satisfaction Levels</h3>
+      <div class="donut-wrap">
+        {% set total = stats.satisfaction | map(attribute='cnt') | sum %}
+        {% set colors = ['#c8a96e', '#2d1f0e', '#8b6f47'] %}
+        <svg class="donut-svg" viewBox="0 0 120 120">
+          {% set ns = namespace(offset=0) %}
+          {% for s in stats.satisfaction %}
+          {% set pct = (s.cnt / total * 100) | round(1) %}
+          {% set dash = (pct / 100 * 314.16) | round(2) %}
+          <circle class="donut-seg" cx="60" cy="60" r="50"
+            fill="none"
+            stroke="{{ colors[loop.index0 % 3] }}"
+            stroke-width="18"
+            stroke-dasharray="{{ dash }} {{ 314.16 - dash }}"
+            stroke-dashoffset="{{ -(ns.offset / 100 * 314.16) + 78.54 }}"
+          />
+          {% set ns.offset = ns.offset + pct %}
+          {% endfor %}
+        </svg>
+        <div class="donut-legend">
+          {% for s in stats.satisfaction %}
+          <div class="legend-item">
+            <span class="legend-dot" style="background:{{ colors[loop.index0 % 3] }}"></span>
+            <span>{{ s.satisfaction_level }} ({{ s.cnt }})</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Cities -->
+    <div class="chart-card chart-card-wide">
+      <h3 class="chart-title">Top Cities by Average Spend</h3>
+      <div class="bar-chart">
+        {% set max_city = stats.top_cities | map(attribute='avg_spend') | max %}
+        {% for c in stats.top_cities %}
+        <div class="bar-row">
+          <span class="bar-label">{{ c.city }}</span>
+          <div class="bar-track">
+            <div class="bar-fill bar-fill-alt" style="width: {{ (c.avg_spend / max_city * 100) | round }}%">
+              <span class="bar-val">${{ c.avg_spend }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="dashboard-cta">
+    <p>Want deeper insights?</p>
+    <a href="/query" class="btn-primary">Ask the Analyst →</a>
+  </div>
+
+</div>
+{% endblock %}

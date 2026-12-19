@@ -1,4 +1,4 @@
-# DataAtelier — AI-Powered Analytics
+# Velora — AI-Powered Analytics
 
 Natural Language → SQL + AI Insights engine built with Flask, SQLite, and Claude AI.
 
